@@ -1,0 +1,66 @@
+{
+  "title": "Arrays & slices",
+  "land": "Slice Mountains",
+  "intro": "Slice Mountains is cut into ranges and ridges. Count carefully up here: the first peak is number 0.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Arrays and slices",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/arrays-and-slices"
+    },
+    {
+      "title": "A Tour of Go: Slices",
+      "url": "https://go.dev/tour/moretypes/7"
+    }
+  ],
+  "levels": [
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcarrots := []int{10, 20, 30, 40, 50}\n\tfmt.Println(carrots[1:3])\n}\n",
+      "choices": [
+        "[20 30]",
+        "[10 20 30]",
+        "[20 30 40]",
+        "[10 20]"
+      ],
+      "answer": "[20 30]",
+      "explanation": "Indexes start at 0, so carrots[1] is 20. A slice expression s[low:high] includes low but stops before high: carrots[1:3] holds the elements at 1 and 2."
+    },
+    {
+      "type": "spot-bug",
+      "prompt": "Sum should print 6, but the program crashes with \"index out of range\". Click the line with the bug.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc Sum(numbers []int) int {\n\tsum := 0\n\tfor i := 0; i <= len(numbers); i++ {\n\t\tsum += numbers[i]\n\t}\n\treturn sum\n}\n\nfunc main() {\n\tfmt.Println(Sum([]int{1, 2, 3}))\n}\n",
+      "bugLine": 7,
+      "fix": "\tfor i := 0; i < len(numbers); i++ {",
+      "output": "6",
+      "explanation": "A slice of length 3 has indexes 0, 1 and 2. With <= the loop also tries numbers[3], which doesn't exist, so Go panics. Looping with for _, n := range numbers avoids this mistake entirely."
+    },
+    {
+      "type": "order",
+      "prompt": "Put the lines of main in order so the program prints the sum of 1 to 5: 15",
+      "before": "package main\n\nimport \"fmt\"\n\nfunc main() {",
+      "lines": [
+        "\tsum := 0",
+        "\tfor _, n := range []int{1, 2, 3, 4, 5} {",
+        "\t\tsum += n",
+        "\t}",
+        "\tfmt.Println(sum)"
+      ],
+      "after": "}",
+      "output": "15",
+      "explanation": "range gives you each element's index and value. The _ throws the index away, because we only need the value n. Go refuses to compile a variable you never use, so the _ is how you say \"I don't need this one\"."
+    }
+  ],
+  "boss": {
+    "name": "The Off-by-One Ogre",
+    "emoji": "👹",
+    "intro": "The Off-by-One Ogre blocks the pass and laughs at anyone who counts one too far. Make TestSum, TestSumAll and TestSumAllTails go green.",
+    "file": "sum.go",
+    "testFile": "sum_test.go",
+    "starterCompiles": true,
+    "hints": [
+      "Sum: range over the slice and add up each number. SumAll and SumAllTails take ...[]int, which arrives as a slice of slices: range over it and append one sum per slice.",
+      "The tail of a slice is everything after the first element: numbers[1:]. An empty slice has no tail (slicing it would panic), so give it a sum of 0."
+    ]
+  }
+}
