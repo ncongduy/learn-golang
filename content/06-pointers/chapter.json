@@ -1,0 +1,67 @@
+{
+  "title": "Pointers & errors",
+  "land": "Pointer Swamp",
+  "intro": "In Pointer Swamp nothing is quite what it seems. Hand someone a copy of your wallet and they can spend all they like without ever touching yours.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Pointers & errors",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/pointers-and-errors"
+    },
+    {
+      "title": "A Tour of Go: Pointer receivers",
+      "url": "https://go.dev/tour/methods/4"
+    },
+    {
+      "title": "A Tour of Go: Errors",
+      "url": "https://go.dev/tour/methods/19"
+    }
+  ],
+  "levels": [
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Wallet struct {\n\tbalance int\n}\n\nfunc (w Wallet) Deposit(amount int) {\n\tw.balance += amount\n}\n\nfunc main() {\n\twallet := Wallet{}\n\twallet.Deposit(10)\n\tfmt.Println(wallet.balance)\n}\n",
+      "choices": [
+        "0",
+        "10",
+        "compile error",
+        "it panics"
+      ],
+      "answer": "0",
+      "explanation": "Deposit has a value receiver (w Wallet), so it gets a copy of the wallet. It adds 10 to the copy, the copy is thrown away, and the original still holds 0."
+    },
+    {
+      "type": "spot-bug",
+      "prompt": "Increment is called twice, so the program should print 2. It prints 0. Click the line with the bug.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Counter struct {\n\tcount int\n}\n\nfunc (c Counter) Increment() {\n\tc.count++\n}\n\nfunc main() {\n\tc := Counter{}\n\tc.Increment()\n\tc.Increment()\n\tfmt.Println(c.count)\n}\n",
+      "bugLine": 9,
+      "fix": "func (c *Counter) Increment() {",
+      "output": "2",
+      "explanation": "A method that changes its receiver needs a pointer receiver: (c *Counter). Go takes the address of c for you when you call c.Increment(), so the call itself doesn't change."
+    },
+    {
+      "type": "fill-blank",
+      "prompt": "Take fails when there are no carrots. Fill the gap so the program reports the error.",
+      "code": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNoCarrots = errors.New(\"no carrots left\")\n\nfunc Take(carrots int) (int, error) {\n\tif carrots == 0 {\n\t\treturn 0, ErrNoCarrots\n\t}\n\treturn carrots - 1, nil\n}\n\nfunc main() {\n\t_, err := Take(0)\n\tif err != ___ {\n\t\tfmt.Println(\"error:\", err)\n\t}\n}\n",
+      "answers": [
+        [
+          "nil"
+        ]
+      ],
+      "output": "error: no carrots left",
+      "explanation": "In Go, errors are ordinary values returned next to the result. nil means \"no error\", so if err != nil is the check you'll write more than any other line of Go."
+    }
+  ],
+  "boss": {
+    "name": "The Wallet Wraith",
+    "emoji": "👻",
+    "intro": "The Wallet Wraith guards a wallet that must never go below zero. Make TestWallet and TestBitcoinString go green. Your file starts empty again: follow the compiler.",
+    "file": "wallet.go",
+    "testFile": "wallet_test.go",
+    "starterCompiles": false,
+    "hints": [
+      "Read the first compiler error and declare what it asks for. The tests write Wallet{balance: Bitcoin(20)}, so Wallet needs a field named balance of type Bitcoin, and Bitcoin can simply be type Bitcoin int.",
+      "Deposit and Withdraw change the wallet, so they need pointer receivers: func (w *Wallet) Deposit(amount Bitcoin). Declare ErrInsufficientFunds with errors.New, and return it from Withdraw when the amount is more than the balance."
+    ]
+  }
+}
