@@ -1,0 +1,74 @@
+package runner
+
+import (
+	"context"
+	"os/exec"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func runFixture(t *testing.T, name string, timeout time.Duration) Result {
+	t.Helper()
+	r, err := Run(context.Background(), "testdata/"+name, timeout)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	return r
+}
+
+func TestRunPassIsDefeated(t *testing.T) {
+	r := runFixture(t, "pass", 20*time.Second)
+	if r.State != Defeated {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, Defeated, r.Output)
+	}
+	want := []Test{{"TestAdd/one", true}, {"TestAdd/two", true}}
+	if !slices.Equal(r.Tests, want) {
+		t.Errorf("Tests = %v, want %v", r.Tests, want)
+	}
+}
+
+func TestRunFailIsFighting(t *testing.T) {
+	r := runFixture(t, "fail", 20*time.Second)
+	if r.State != Fighting {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, Fighting, r.Output)
+	}
+	want := []Test{{"TestAdd/positive", false}, {"TestAdd/zero", true}}
+	if !slices.Equal(r.Tests, want) {
+		t.Errorf("Tests = %v, want %v (parent TestAdd must be absent)", r.Tests, want)
+	}
+	if !strings.Contains(r.Output, "got -1 want 5") {
+		t.Errorf("Output lacks the failure message:\n%s", r.Output)
+	}
+}
+
+func TestRunNoCompileIsShielded(t *testing.T) {
+	r := runFixture(t, "nocompile", 20*time.Second)
+	if r.State != Shielded {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, Shielded, r.Output)
+	}
+	if !strings.Contains(r.Output, "undefined: Add") {
+		t.Errorf("Output lacks the compiler error:\n%s", r.Output)
+	}
+	if len(r.Tests) != 0 {
+		t.Errorf("Tests = %v, want none", r.Tests)
+	}
+}
+
+func TestRunLoopTimesOut(t *testing.T) {
+	start := time.Now()
+	r := runFixture(t, "loop", 2*time.Second)
+	if elapsed := time.Since(start); elapsed > 30*time.Second {
+		t.Errorf("Run took %v, want < 30s", elapsed)
+	}
+	if r.State != TimedOut {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, TimedOut, r.Output)
+	}
+	// No test binary from the loop fixture may outlive the run. The pattern is
+	// anchored to the binary's path so it can't match a shell whose command
+	// line merely mentions the name.
+	if out, err := exec.Command("pgrep", "-f", `^[^ ]*/fixture\.test( |$)`).Output(); err == nil {
+		t.Errorf("test binary still running: %s", out)
+	}
+}
