@@ -1,30 +1,30 @@
 // The app shell: loads content and state, and routes between screens.
 import { api, AuthError } from './api.js';
+import { el } from './dom.js';
+import { renderMap, renderLand } from './map.js';
 
 const view = document.getElementById('view');
 const starsEl = document.getElementById('stars');
 
-export const game = { book: null, state: null };
-
-// refresh re-reads the player's progress and updates the header.
-export async function refresh() {
-  game.state = await api('GET', '/api/state');
-  starsEl.textContent = `★ ${game.state.stars} / ${game.state.maxStars}`;
-}
-
-export function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') node.className = v;
-    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
-    else if (v !== false && v != null) node.setAttribute(k, v === true ? '' : v);
-  }
-  node.append(...children.flat().filter((c) => c != null && c !== false));
-  return node;
-}
+// ctx is what every screen gets: the content, the player's state, and ways
+// to refresh that state or move to another screen.
+const ctx = {
+  book: null,
+  state: null,
+  async refresh() {
+    ctx.state = await api('GET', '/api/state');
+    starsEl.textContent = `★ ${ctx.state.stars} / ${ctx.state.maxStars}`;
+  },
+  go(hash) {
+    location.hash = hash;
+  },
+  chapter(id) {
+    return ctx.book.chapters.find((ch) => ch.id === id);
+  },
+};
 
 function show(...nodes) {
-  view.replaceChildren(...nodes);
+  view.replaceChildren(...nodes.flat());
   window.scrollTo(0, 0);
 }
 
@@ -43,25 +43,29 @@ function showError(err) {
     el('p', {}, err.message)));
 }
 
-// Screens register themselves here (Tasks 10–12).
-export const screens = {
-  map: () => [el('h1', {}, 'Map')],
-  land: (id) => [el('h1', {}, `Land ${id}`)],
+// Each screen returns the nodes to show, or null to fall back to the map
+// (unknown or locked places).
+const screens = {
+  map: () => renderMap(ctx.book, ctx.state),
+  land(id) {
+    const ch = ctx.chapter(id);
+    return ch && ctx.state.unlocks.lands[id] ? renderLand(ch, ctx.state) : null;
+  },
   level: (id, n) => [el('h1', {}, `Level ${id}/${n}`)],
   boss: (id) => [el('h1', {}, `Boss ${id}`)],
 };
 
-export function go(hash) {
-  location.hash = hash;
-}
-
 async function route() {
   try {
-    if (!game.book) game.book = await api('GET', '/api/content');
-    await refresh();
+    if (!ctx.book) ctx.book = await api('GET', '/api/content');
+    await ctx.refresh();
     const [name, ...args] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    const screen = screens[name] || screens.map;
-    show(...(await screen(...args)));
+    const nodes = await (screens[name] || screens.map)(...args);
+    if (nodes === null) {
+      ctx.go('#/');
+      return;
+    }
+    show(nodes);
   } catch (err) {
     if (err instanceof AuthError) showAuth();
     else showError(err);

@@ -41,3 +41,66 @@ main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
 .card { background: var(--panel); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
 .notice h1 { margin-top: 0; }
 .muted { color: var(--muted); }
+
+h1, h2 { line-height: 1.2; }
+.page-title { margin: .25rem 0; }
+.back { display: inline-block; margin-bottom: .75rem; text-decoration: none; }
+.intro { font-size: 1.05rem; max-width: 60ch; }
+
+/* World map: a vertical path of lands */
+.path { list-style: none; padding: 0; margin: 1.5rem 0; position: relative; }
+.path::before {
+  content: ""; position: absolute; left: 1.6rem; top: 1rem; bottom: 1rem;
+  border-left: 3px dashed var(--panel-2);
+}
+.land { position: relative; margin: 0 0 .9rem; }
+.land-card {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .9rem 1.1rem; border-radius: var(--radius);
+  background: var(--panel); color: var(--text); text-decoration: none;
+  border: 1px solid transparent;
+}
+a.land-card:hover, a.land-card:focus-visible { border-color: var(--go-blue); }
+.land.locked .land-card { opacity: .55; }
+.land.done .land-card { border-left: 4px solid var(--good); }
+.land-num {
+  flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700;
+  background: var(--panel-2); border: 2px solid var(--go-blue); z-index: 1;
+}
+.land.locked .land-num { border-color: var(--muted); }
+.land-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.land-name { font-weight: 700; font-size: 1.1rem; }
+.land-title { color: var(--muted); font-size: .9rem; }
+.land-progress { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; }
+.dots { display: flex; gap: .3rem; }
+.dot { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--go-blue); }
+.dot.filled { background: var(--go-blue); }
+.land-stars { color: #f2cc60; font-size: .9rem; }
+.boss-mark { font-size: 1.2rem; }
+.boss-mark.beaten { color: var(--good); font-weight: 700; }
+.lock { font-size: 1.2rem; }
+
+/* Land screen: levels and boss */
+.steps { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .6rem; }
+.step {
+  display: grid; grid-template-columns: 7rem 1fr auto; align-items: center; gap: 1rem;
+  padding: .85rem 1.1rem; border-radius: var(--radius);
+  background: var(--panel); color: var(--text); text-decoration: none; border: 1px solid transparent;
+}
+a.step:hover, a.step:focus-visible { border-color: var(--go-blue); }
+.step.locked { opacity: .5; cursor: not-allowed; }
+.step.boss { background: #2a1f2e; }
+.step-name { font-weight: 700; }
+.step-kind { color: var(--muted); }
+.step-stars { color: #f2cc60; letter-spacing: .1em; }
+.learn-more ul { padding-left: 1.2rem; }
+
+@media (max-width: 600px) {
+  main { padding: 1rem .75rem 3rem; }
+  .land-card { flex-wrap: wrap; }
+  .land-progress { width: 100%; justify-content: flex-start; padding-left: 3.4rem; }
+  .step { grid-template-columns: 1fr auto; }
+  .step-kind { grid-column: 1; grid-row: 2; font-size: .9rem; }
+  .step-stars { grid-row: 1 / span 2; grid-column: 2; }
+}
