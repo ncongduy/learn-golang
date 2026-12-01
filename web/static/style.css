@@ -193,3 +193,32 @@ a.step:hover, a.step:focus-visible { border-color: var(--go-blue); }
 .cm-s-gopher .CodeMirror-linenumber { color: var(--muted); }
 .cm-s-gopher .CodeMirror-cursor { border-left-color: #f2cc60; }
 .cm-s-gopher div.CodeMirror-selected, .cm-s-gopher .CodeMirror-focused div.CodeMirror-selected { background: #264f78; }
+
+/* Boss screen */
+.boss-head { display: flex; gap: 1rem; align-items: center; }
+.boss-emoji { font-size: 3.5rem; line-height: 1; }
+.boss-head .intro { margin: .25rem 0 0; }
+.file-path { font-size: .9rem; overflow-wrap: anywhere; }
+.editor { margin: .5rem 0 1rem; }
+.boss-status { margin-top: 1rem; border-left: 4px solid var(--panel-2); }
+.boss-status h2 { margin-top: 0; font-size: 1.2rem; }
+.boss-status.shielded { border-left-color: var(--warn); }
+.boss-status.fighting { border-left-color: var(--bad); }
+.boss-status.defeated { border-left-color: var(--good); }
+.boss-status.timeout { border-left-color: var(--warn); }
+.hp { height: 1rem; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.hp-fill { height: 100%; background: linear-gradient(90deg, #f85149, #ff7b72); transition: width .4s; }
+.hp-label { margin: .4rem 0; font-weight: 600; }
+.test-list { list-style: none; padding: 0; margin: .5rem 0; }
+.test-list .pass { color: var(--good); }
+.test-list .fail { color: var(--bad); }
+.test-list code { background: none; color: var(--text); }
+.output summary { cursor: pointer; color: var(--muted); }
+.output pre { background: #0b1016; padding: .75rem 1rem; border-radius: 8px; overflow-x: auto; font-size: .85rem; white-space: pre-wrap; }
+.hints .hint { background: #2a2617; border-left: 4px solid #f2cc60; padding: .6rem 1rem; border-radius: 6px; }
+.solution { border-left: 4px solid #f2cc60; }
+.solution h2, .tests-panel h2 { margin-top: 0; font-size: 1.1rem; }
+.win { font-size: 1.2rem; font-weight: 700; }
+.bad { color: var(--bad); }
+.CodeMirror.cm-s-gopher { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.55; padding: .4rem 0; }
+.cm-s-gopher .CodeMirror-lines pre.CodeMirror-line { padding: 0 .75rem; }

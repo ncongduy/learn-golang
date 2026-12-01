@@ -3,6 +3,7 @@ import { api, AuthError } from './api.js';
 import { el } from './dom.js';
 import { renderMap, renderLand } from './map.js';
 import { renderLevel } from './level.js';
+import { renderBoss } from './boss.js';
 
 const view = document.getElementById('view');
 const starsEl = document.getElementById('stars');
@@ -58,7 +59,12 @@ const screens = {
     if (!ctx.state.unlocks.levels[`${id}/${n}`]) return `#/land/${id}`;
     return renderLevel(ch, Number(n), ctx);
   },
-  boss: (id) => [el('h1', {}, `Boss ${id}`)],
+  boss(id) {
+    const ch = ctx.chapter(id);
+    if (!ch) return null;
+    if (!ctx.state.unlocks.bosses[id]) return `#/land/${id}`;
+    return renderBoss(ch, ctx);
+  },
 };
 
 async function route() {
