@@ -13,6 +13,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -104,3 +105,91 @@ a.step:hover, a.step:focus-visible { border-color: var(--go-blue); }
   .step-kind { grid-column: 1; grid-row: 2; font-size: .9rem; }
   .step-stars { grid-row: 1 / span 2; grid-column: 2; }
 }
+
+/* Buttons */
+.btn {
+  display: inline-block; font: inherit; font-weight: 600; cursor: pointer;
+  padding: .55rem 1.1rem; border-radius: 8px; border: 2px solid var(--go-blue);
+  background: var(--go-blue); color: #04141a; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: .5; cursor: default; filter: none; }
+.btn.secondary { background: transparent; color: var(--go-blue); }
+:focus-visible { outline: 3px solid #f2cc60; outline-offset: 2px; }
+
+/* Code, highlighted with CodeMirror's Go mode */
+.code-block {
+  background: #0b1016; border: 1px solid var(--panel-2); border-radius: 8px;
+  padding: .8rem 1rem; margin: .75rem 0; overflow-x: auto;
+  font-size: .95rem; line-height: 1.55; tab-size: 4;
+}
+.cm-s-gopher .cm-keyword { color: #ff7b72; }
+.cm-s-gopher .cm-string { color: #a5d6ff; }
+.cm-s-gopher .cm-number, .cm-s-gopher .cm-atom { color: #79c0ff; }
+.cm-s-gopher .cm-comment { color: #8b949e; font-style: italic; }
+.cm-s-gopher .cm-variable, .cm-s-gopher .cm-operator { color: var(--text); }
+.cm-s-gopher .cm-builtin { color: #d2a8ff; }
+
+/* Level screen */
+.level-kind { margin: 0; }
+.prompt { font-size: 1.35rem; margin: .4rem 0 1rem; }
+.widget { margin-bottom: 1rem; }
+.actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.feedback { margin: 0; }
+.feedback.bad { color: var(--bad); }
+.feedback.hint { color: var(--warn); }
+.result { margin-top: 1.25rem; border-left: 4px solid var(--good); }
+.result h2 { margin-top: 0; }
+.result-stars { color: #f2cc60; letter-spacing: .1em; }
+.learn { color: var(--muted); }
+
+.choices { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.choices legend { margin-bottom: .5rem; color: var(--muted); }
+.choice {
+  display: flex; align-items: center; gap: .6rem; cursor: pointer;
+  background: var(--panel); padding: .6rem .9rem; border-radius: 8px; border: 1px solid transparent;
+}
+.choice:has(input:checked) { border-color: var(--go-blue); }
+.choice code { background: none; white-space: pre-wrap; }
+
+.order-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.order-line {
+  display: flex; align-items: center; gap: .6rem;
+  background: var(--panel); border: 1px solid var(--panel-2); border-radius: 8px; padding: .35rem .5rem;
+}
+.order-line[draggable="true"] { cursor: grab; }
+.order-line code { flex: 1; background: none; white-space: pre; overflow-x: auto; }
+.grip { color: var(--muted); }
+.move { display: flex; gap: .25rem; }
+.move button {
+  font: inherit; width: 2.2rem; height: 2.2rem; border-radius: 6px; cursor: pointer;
+  background: var(--panel-2); color: var(--text); border: 1px solid #33404d;
+}
+.move button:disabled { opacity: .35; cursor: default; }
+
+.lines { padding: .4rem 0; display: grid; }
+.code-line {
+  display: flex; gap: 1rem; text-align: left; font: inherit; cursor: pointer;
+  background: none; border: 0; border-left: 3px solid transparent; color: var(--text);
+  padding: .05rem 1rem .05rem .6rem;
+}
+.code-line code { background: none; white-space: pre; font-size: .95rem; tab-size: 4; }
+.code-line:hover:not(:disabled) { background: var(--panel-2); }
+.code-line[aria-pressed="true"] { background: #3a1d24; border-left-color: var(--bad); }
+.code-line:disabled { cursor: default; }
+.ln { color: var(--muted); min-width: 1.5rem; text-align: right; user-select: none; }
+
+.gap {
+  font: inherit; color: #f2cc60; background: var(--panel-2); border: 0;
+  border-bottom: 2px solid #f2cc60; padding: 0 .2rem; min-width: 4ch;
+}
+
+/* The boss editor */
+.CodeMirror.cm-s-gopher {
+  height: auto; min-height: 12rem; border-radius: 8px; font-size: .95rem;
+  background: #0b1016; color: var(--text); border: 1px solid var(--panel-2);
+}
+.cm-s-gopher .CodeMirror-gutters { background: #0b1016; border-right: 1px solid var(--panel-2); }
+.cm-s-gopher .CodeMirror-linenumber { color: var(--muted); }
+.cm-s-gopher .CodeMirror-cursor { border-left-color: #f2cc60; }
+.cm-s-gopher div.CodeMirror-selected, .cm-s-gopher .CodeMirror-focused div.CodeMirror-selected { background: #264f78; }

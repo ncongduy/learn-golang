@@ -2,6 +2,7 @@
 import { api, AuthError } from './api.js';
 import { el } from './dom.js';
 import { renderMap, renderLand } from './map.js';
+import { renderLevel } from './level.js';
 
 const view = document.getElementById('view');
 const starsEl = document.getElementById('stars');
@@ -24,7 +25,7 @@ const ctx = {
 };
 
 function show(...nodes) {
-  view.replaceChildren(...nodes.flat());
+  view.replaceChildren(...nodes.flat().filter(Boolean));
   window.scrollTo(0, 0);
 }
 
@@ -43,15 +44,20 @@ function showError(err) {
     el('p', {}, err.message)));
 }
 
-// Each screen returns the nodes to show, or null to fall back to the map
-// (unknown or locked places).
+// Each screen returns the nodes to show, a hash to redirect to (a locked
+// place), or null to fall back to the map (an unknown place).
 const screens = {
   map: () => renderMap(ctx.book, ctx.state),
   land(id) {
     const ch = ctx.chapter(id);
     return ch && ctx.state.unlocks.lands[id] ? renderLand(ch, ctx.state) : null;
   },
-  level: (id, n) => [el('h1', {}, `Level ${id}/${n}`)],
+  level(id, n) {
+    const ch = ctx.chapter(id);
+    if (!ch) return null;
+    if (!ctx.state.unlocks.levels[`${id}/${n}`]) return `#/land/${id}`;
+    return renderLevel(ch, Number(n), ctx);
+  },
   boss: (id) => [el('h1', {}, `Boss ${id}`)],
 };
 
@@ -61,8 +67,8 @@ async function route() {
     await ctx.refresh();
     const [name, ...args] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     const nodes = await (screens[name] || screens.map)(...args);
-    if (nodes === null) {
-      ctx.go('#/');
+    if (nodes === null || typeof nodes === 'string') {
+      ctx.go(nodes || '#/');
       return;
     }
     show(nodes);
