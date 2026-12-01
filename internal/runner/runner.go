@@ -84,7 +84,7 @@ func Run(ctx context.Context, dir string, timeout time.Duration) (Result, error)
 		r.State = TimedOut
 	case p.shielded || p.events == 0:
 		r.State = Shielded
-		r.Tests = nil
+		r.Tests = []Test{}
 		r.Output = p.buildOut.String()
 		if r.Output == "" {
 			r.Output = p.allOut.String() + stderr.String()
@@ -141,6 +141,12 @@ func parse(out io.Reader, stop func()) *parsed {
 			p.allOut.WriteString(e.Output)
 			if strings.HasPrefix(e.Output, "panic: test timed out after") {
 				p.timedOut = true
+			}
+		case "run":
+			// Failed until it reports: a test cut short (log.Fatal, a
+			// crash) never sends pass or fail.
+			if e.Test != "" {
+				p.passed[e.Test] = false
 			}
 		case "pass", "fail":
 			if e.Test != "" {
@@ -202,7 +208,7 @@ func (c *clipped) String() string {
 }
 
 func (p *parsed) leafTests() []Test {
-	var tests []Test
+	tests := []Test{} // never nil: the browser expects a list
 	for name, ok := range p.passed {
 		if !p.hasChildren(name) {
 			tests = append(tests, Test{Name: name, Passed: ok})

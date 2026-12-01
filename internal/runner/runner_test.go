@@ -91,3 +91,32 @@ func TestRunOutputFloodIsStoppedAndCapped(t *testing.T) {
 		t.Errorf("Output lost the program's own lines:\n%.300s", r.Output)
 	}
 }
+
+// A panic while the package initialises kills the test binary before any
+// test runs: the result must still be a fight with an empty (not null) test
+// list and the panic in the output.
+func TestRunInitPanicIsFightingWithEmptyTests(t *testing.T) {
+	r := runFixture(t, "initpanic", 20*time.Second)
+	if r.State != Fighting {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, Fighting, r.Output)
+	}
+	if r.Tests == nil || len(r.Tests) != 0 {
+		t.Errorf("Tests = %#v, want an empty, non-nil list", r.Tests)
+	}
+	if !strings.Contains(r.Output, "panic") {
+		t.Errorf("Output lacks the panic:\n%s", r.Output)
+	}
+}
+
+// log.Fatal ends the test binary in the middle of a test, which then never
+// reports pass or fail: it must count as failed rather than vanish.
+func TestRunInterruptedTestCountsAsFailed(t *testing.T) {
+	r := runFixture(t, "fatal", 20*time.Second)
+	if r.State != Fighting {
+		t.Errorf("State = %q, want %q\noutput:\n%s", r.State, Fighting, r.Output)
+	}
+	want := []Test{{"TestAdd/one", true}, {"TestAdd/two", false}}
+	if !slices.Equal(r.Tests, want) {
+		t.Errorf("Tests = %v, want %v", r.Tests, want)
+	}
+}
