@@ -1,5 +1,5 @@
 // The app shell: loads content and state, and routes between screens.
-import { api, AuthError } from './api.js';
+import { api, AuthError, NOT_CONNECTED } from './api.js';
 import { el } from './dom.js';
 import { renderMap, renderLand } from './map.js';
 import { renderLevel } from './level.js';
@@ -84,5 +84,6 @@ async function route() {
   }
 }
 
+window.addEventListener(NOT_CONNECTED, showAuth);
 window.addEventListener('hashchange', route);
 route();

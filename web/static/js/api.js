@@ -4,14 +4,21 @@
 // the page was opened without the link printed in the terminal.
 export class AuthError extends Error {}
 
-export async function api(method, path, body) {
-  const opts = { method, headers: {} };
+// NOT_CONNECTED is dispatched on window whenever a call gets a 401, so the
+// app can show the "open the link in your terminal" screen from anywhere.
+export const NOT_CONNECTED = 'gopher:not-connected';
+
+// api calls the game's API. keepalive lets a save finish while the page is
+// being left.
+export async function api(method, path, body, { keepalive = false } = {}) {
+  const opts = { method, headers: {}, keepalive };
   if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
   }
   const res = await fetch(path, opts);
   if (res.status === 401) {
+    window.dispatchEvent(new Event(NOT_CONNECTED));
     throw new AuthError('not connected');
   }
   if (!res.ok) {

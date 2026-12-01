@@ -1,5 +1,5 @@
 // The boss fight: edit real Go, run the real tests, watch the HP drop.
-import { api } from './api.js';
+import { api, AuthError } from './api.js';
 import { el } from './dom.js';
 import { editor, showCode } from './code.js';
 
@@ -11,7 +11,7 @@ export async function renderBoss(ch, ctx) {
   let hintsShown = 0;
 
   const editorBox = el('div', { class: 'editor' });
-  const cm = editor(editorBox, file.content);
+  const cm = editor(editorBox, file.content, scheduleSave);
   const dirty = () => cm.getValue() !== saved;
 
   const status = el('section', { class: 'card boss-status', 'aria-live': 'polite' },
@@ -34,13 +34,43 @@ export async function renderBoss(ch, ctx) {
     saved = content;
   }
 
+  // The player's code is saved shortly after they stop typing, and at once
+  // when they leave the screen or the page, so it is never lost.
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (dirty()) save().catch(() => {});
+    }, 800);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    if (!dirty()) return;
+    const content = cm.getValue();
+    saved = content;
+    api('PUT', fileURL, { content }, { keepalive: true }).catch(() => {});
+  }
+  function onLeave() {
+    saveNow();
+    if (!document.body.contains(editorBox)) {
+      window.removeEventListener('hashchange', onLeave);
+      window.removeEventListener('pagehide', onLeave);
+    }
+  }
+  window.addEventListener('hashchange', onLeave);
+  window.addEventListener('pagehide', onLeave);
+
   async function run() {
     runBtn.disabled = true;
     runBtn.textContent = '⏳ Running go test…';
     try {
-      await save();
+      // Only save edits made here: an unchanged buffer must never overwrite
+      // a newer file from the player's own editor.
+      clearTimeout(saveTimer);
+      if (dirty()) await save();
       showResult(await api('POST', `/api/boss/${ch.id}/run`));
     } catch (err) {
+      if (err instanceof AuthError) return; // the app shows the reconnect screen
       status.replaceChildren(el('p', { class: 'bad' }, err.status === 409 ? 'Already running…' : err.message));
     } finally {
       runBtn.disabled = false;
@@ -62,14 +92,24 @@ export async function renderBoss(ch, ctx) {
         output(res.output, true),
       ],
       fighting: () => {
-        const failing = res.tests.filter((t) => !t.passed).length;
-        const total = res.tests.length;
+        const tests = res.tests || [];
+        const failing = tests.filter((t) => !t.passed).length;
+        const total = tests.length;
+        if (failing === 0) {
+          // It compiled, but the test run died before the tests could all
+          // report: a panic while starting up, log.Fatal, os.Exit…
+          return [
+            el('h2', {}, '💥 The test run crashed before the tests could finish'),
+            el('p', {}, 'Your code compiled, but something stopped the tests early. Look in the output for "panic" or an exit, and the line it points to.'),
+            output(res.output, true),
+          ];
+        }
         return [
           el('h2', {}, `${boss.emoji} ${boss.name} is still standing`),
           el('div', { class: 'hp', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(failing), 'aria-label': 'Boss HP' },
             el('div', { class: 'hp-fill', style: `width: ${total ? (100 * failing) / total : 100}%` })),
           el('p', { class: 'hp-label' }, `${failing}/${total} tests failing`),
-          el('ul', { class: 'test-list' }, res.tests.map((t) => el('li', { class: t.passed ? 'pass' : 'fail' },
+          el('ul', { class: 'test-list' }, tests.map((t) => el('li', { class: t.passed ? 'pass' : 'fail' },
             t.passed ? '✓ ' : '✗ ', el('code', {}, t.name)))),
           output(res.output, false),
         ];
@@ -93,7 +133,7 @@ export async function renderBoss(ch, ctx) {
     };
     status.className = `card boss-status ${res.state}`;
     status.replaceChildren(...(views[res.state] || views.fighting)().filter(Boolean));
-    if (res.state === 'defeated') ctx.refresh();
+    if (res.state === 'defeated') ctx.refresh().catch(() => {});
   }
 
   function labelHint() {
@@ -136,10 +176,14 @@ export async function renderBoss(ch, ctx) {
       return;
     }
     if (dirty()) return;
-    const latest = await api('GET', fileURL);
-    if (latest.content !== saved && !dirty()) {
-      saved = latest.content;
-      cm.setValue(latest.content);
+    try {
+      const latest = await api('GET', fileURL);
+      if (latest.content !== saved && !dirty()) {
+        saved = latest.content;
+        cm.setValue(latest.content);
+      }
+    } catch {
+      // a lost connection shows the reconnect screen; nothing else to do
     }
   }
   window.addEventListener('focus', onFocus);

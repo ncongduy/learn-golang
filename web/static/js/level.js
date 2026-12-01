@@ -1,5 +1,5 @@
 // A puzzle level: one widget per puzzle type, checking, stars and reveal.
-import { api } from './api.js';
+import { api, AuthError } from './api.js';
 import { el, starText } from './dom.js';
 import { highlight, showCode } from './code.js';
 import { levelTypeNames } from './map.js';
@@ -38,15 +38,29 @@ export function renderLevel(ch, n, ctx) {
         ? 'Not quite. Have another look and try again.'
         : `Not quite (${wrongSoFar} tries). Read the code line by line.`;
       if (wrongSoFar >= REVEAL_AFTER) revealBtn.hidden = false;
+    } catch (err) {
+      showError(err);
     } finally {
       checkBtn.disabled = result.hidden === false;
     }
   }
 
   async function reveal() {
-    const res = await api('POST', `/api/level/${ch.id}/${n}/reveal`);
-    widget.showAnswer();
-    await solved(res.stars, 'Answer revealed');
+    try {
+      const res = await api('POST', `/api/level/${ch.id}/${n}/reveal`);
+      widget.showAnswer();
+      await solved(res.stars, 'Answer revealed');
+    } catch (err) {
+      showError(err);
+    }
+  }
+
+  // A lost connection is handled by the app (it shows the reconnect
+  // screen); anything else is shown next to the buttons.
+  function showError(err) {
+    if (err instanceof AuthError) return;
+    feedback.className = 'feedback bad';
+    feedback.textContent = `Something went wrong: ${err.message}`;
   }
 
   async function solved(stars, title) {
@@ -66,7 +80,7 @@ export function renderLevel(ch, n, ctx) {
       el('a', { class: 'btn', href: next }, n < ch.levels.length ? `Next: level ${n + 1} →` : `Face the boss: ${ch.boss.emoji} ${ch.boss.name} →`),
     ].filter(Boolean));
     result.hidden = false;
-    await ctx.refresh();
+    await ctx.refresh().catch(() => {}); // the header can wait
     result.querySelector('a.btn').focus();
   }
 

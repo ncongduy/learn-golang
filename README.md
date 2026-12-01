@@ -45,8 +45,9 @@ progress is saved.
 ## Your code and your progress
 
 - Your boss code lives in `bosses/`, one folder per land (for example
-  `bosses/04-arrays/sum.go`). Edit it in the game or in your own editor (VS Code,
-  GoLand, vim…): **Run tests** always uses what's on disk.
+  `bosses/04-arrays/sum.go`). Edit it in the game (it saves as you type) or in
+  your own editor (VS Code, GoLand, vim…): **Run tests** always tests what's on
+  disk.
 - Your progress is in `.progress.json`.
 
 Both are ignored by git, so `git pull` brings new content without touching
