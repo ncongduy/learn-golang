@@ -4,11 +4,11 @@ package runner
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"sort"
@@ -43,6 +43,10 @@ type Result struct {
 // killed, leaving room for compiling.
 const killGrace = 10 * time.Second
 
+// floodLimit stops a run whose code prints without end (a print inside an
+// endless loop), before the output swamps the game and the browser.
+const floodLimit = 4 << 20
+
 // Run runs `go test -json -count=1 -timeout=<timeout> .` in dir.
 // The error is only for failing to start `go`; test failures are in Result.
 func Run(ctx context.Context, dir string, timeout time.Duration) (Result, error) {
@@ -52,22 +56,31 @@ func Run(ctx context.Context, dir string, timeout time.Duration) (Result, error)
 	cmd := exec.CommandContext(ctx, "go", "test", "-json", "-count=1", "-timeout="+timeout.String(), ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return Result{}, err
+	}
+	var stderr clipped
 	cmd.Stderr = &stderr
 	prepare(cmd)
 	cmd.WaitDelay = 2 * time.Second
 
-	runErr := cmd.Run()
+	if err := cmd.Start(); err != nil {
+		return Result{}, fmt.Errorf("running go test: %w", err)
+	}
+	p := parse(stdout, cancel)
+	runErr := cmd.Wait()
 	var exitErr *exec.ExitError
 	if runErr != nil && !errors.As(runErr, &exitErr) && ctx.Err() == nil {
 		return Result{}, fmt.Errorf("running go test: %w", runErr)
 	}
 
-	p := parse(stdout.Bytes())
 	r := Result{Tests: p.leafTests(), Output: p.allOut.String()}
 	switch {
-	case ctx.Err() != nil || strings.Contains(r.Output, "panic: test timed out after"):
+	case p.flooded:
+		r.State = TimedOut
+		r.Output = fmt.Sprintf("Stopped: your code printed more than %d MB. Is there a print inside a loop that never ends?\n\n", floodLimit>>20) + r.Output
+	case ctx.Err() != nil || p.timedOut:
 		r.State = TimedOut
 	case p.shielded || p.events == 0:
 		r.State = Shielded
@@ -95,16 +108,25 @@ type event struct {
 type parsed struct {
 	events   int
 	shielded bool
+	timedOut bool // the test binary hit -timeout
+	flooded  bool // the run printed more than floodLimit
 	buildOut strings.Builder
-	allOut   strings.Builder
+	allOut   clipped
 	passed   map[string]bool // final status per test name
 }
 
-func parse(out []byte) *parsed {
+// parse reads `go test -json` output as it arrives. If the run prints more
+// than floodLimit, it calls stop and reads no further.
+func parse(out io.Reader, stop func()) *parsed {
 	p := &parsed{passed: map[string]bool{}}
-	sc := bufio.NewScanner(bytes.NewReader(out))
-	sc.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+	sc := bufio.NewScanner(out)
+	sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
+	read := 0
 	for sc.Scan() {
+		if read += len(sc.Bytes()); read > floodLimit {
+			p.flooded = true
+			break
+		}
 		var e event
 		if err := json.Unmarshal(sc.Bytes(), &e); err != nil {
 			continue
@@ -117,6 +139,9 @@ func parse(out []byte) *parsed {
 			p.shielded = true
 		case "output":
 			p.allOut.WriteString(e.Output)
+			if strings.HasPrefix(e.Output, "panic: test timed out after") {
+				p.timedOut = true
+			}
 		case "pass", "fail":
 			if e.Test != "" {
 				p.passed[e.Test] = e.Action == "pass"
@@ -125,7 +150,55 @@ func parse(out []byte) *parsed {
 			}
 		}
 	}
+	if errors.Is(sc.Err(), bufio.ErrTooLong) {
+		p.flooded = true // one endless line, e.g. Print without a newline
+	}
+	if p.flooded {
+		stop()
+		_, _ = io.Copy(io.Discard, out) // let the killed process's pipe drain
+	}
 	return p
+}
+
+// clipped keeps the start and the end of a text that may be huge, and
+// notes how much of the middle it dropped.
+type clipped struct {
+	head, tail []byte
+	dropped    int
+}
+
+const clipHead, clipTail = 48 << 10, 16 << 10
+
+func (c *clipped) Write(b []byte) (int, error) {
+	c.WriteString(string(b))
+	return len(b), nil
+}
+
+func (c *clipped) WriteString(s string) {
+	if room := clipHead - len(c.head); room > 0 {
+		n := min(room, len(s))
+		c.head = append(c.head, s[:n]...)
+		s = s[n:]
+	}
+	c.tail = append(c.tail, s...)
+	if len(c.tail) > 2*clipTail { // compact now and then, not on every write
+		over := len(c.tail) - clipTail
+		c.dropped += over
+		c.tail = append(c.tail[:0], c.tail[over:]...)
+	}
+}
+
+func (c *clipped) String() string {
+	tail := c.tail
+	dropped := c.dropped
+	if over := len(tail) - clipTail; over > 0 {
+		dropped += over
+		tail = tail[over:]
+	}
+	if dropped == 0 {
+		return string(c.head) + string(tail)
+	}
+	return fmt.Sprintf("%s\n… %d bytes of output cut …\n%s", c.head, dropped, tail)
 }
 
 func (p *parsed) leafTests() []Test {

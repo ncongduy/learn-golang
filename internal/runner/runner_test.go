@@ -72,3 +72,22 @@ func TestRunLoopTimesOut(t *testing.T) {
 		t.Errorf("test binary still running: %s", out)
 	}
 }
+
+// A print inside an endless loop must not flood the game with output: the
+// run stops early and keeps only a bounded amount of it.
+func TestRunOutputFloodIsStoppedAndCapped(t *testing.T) {
+	start := time.Now()
+	r := runFixture(t, "spam", 20*time.Second)
+	if elapsed := time.Since(start); elapsed > 15*time.Second {
+		t.Errorf("Run took %v, want it stopped well before the 20s test timeout", elapsed)
+	}
+	if r.State != TimedOut {
+		t.Errorf("State = %q, want %q", r.State, TimedOut)
+	}
+	if len(r.Output) > 128<<10 {
+		t.Errorf("Output is %d bytes, want at most 128 KiB", len(r.Output))
+	}
+	if !strings.Contains(r.Output, "debugging the loop") {
+		t.Errorf("Output lost the program's own lines:\n%.300s", r.Output)
+	}
+}
