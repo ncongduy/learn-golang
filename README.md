@@ -100,6 +100,8 @@ built into the program with `go:embed`.
   from it.
 - [CodeMirror 5](https://codemirror.net/5/) (MIT): the code editor and
   highlighting.
+- Inspired by KubeRusted, a browser game for learning Kubernetes. No code, art
+  or text is taken from it, and this project is not affiliated with it.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full notices.
 
