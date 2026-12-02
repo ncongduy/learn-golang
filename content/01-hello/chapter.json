@@ -1,0 +1,65 @@
+{
+  "title": "Hello, World",
+  "land": "Hello Meadow",
+  "intro": "Every gopher's journey starts in Hello Meadow. The flowers here only open for travellers who can greet them properly, in Go.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Hello, World",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/hello-world"
+    },
+    {
+      "title": "A Tour of Go: Packages, variables and functions",
+      "url": "https://go.dev/tour/basics/1"
+    }
+  ],
+  "levels": [
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tname := \"Gopher\"\n\tfmt.Println(\"Hello, \" + name + \"!\")\n}\n",
+      "choices": [
+        "Hello, Gopher!",
+        "Hello, name!",
+        "Hello,Gopher!",
+        "Hello, + name + !"
+      ],
+      "answer": "Hello, Gopher!",
+      "explanation": "The + operator joins strings. name is a variable, so Go uses its value, \"Gopher\". Only the text inside quotes is printed as written, including the space after the comma."
+    },
+    {
+      "type": "order",
+      "prompt": "Put the lines of main in order so the program prints: Hello, Gopher!",
+      "before": "package main\n\nimport \"fmt\"\n\nfunc main() {",
+      "lines": [
+        "\tname := \"Gopher\"",
+        "\tgreeting := \"Hello, \" + name",
+        "\tgreeting = greeting + \"!\"",
+        "\tfmt.Println(greeting)"
+      ],
+      "after": "}",
+      "output": "Hello, Gopher!",
+      "explanation": "Go runs a function's lines from top to bottom, and a variable must be declared with := before it is used. Plain = changes a variable that already exists."
+    },
+    {
+      "type": "spot-bug",
+      "prompt": "Hello(\"\") should greet the whole World, and Hello(\"Gopher\") should greet the Gopher. Click the line with the bug.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc Hello(name string) string {\n\tif name != \"\" {\n\t\tname = \"World\"\n\t}\n\treturn \"Hello, \" + name\n}\n\nfunc main() {\n\tfmt.Println(Hello(\"\"))\n\tfmt.Println(Hello(\"Gopher\"))\n}\n",
+      "bugLine": 6,
+      "fix": "\tif name == \"\" {",
+      "output": "Hello, World\nHello, Gopher",
+      "explanation": "== asks \"are these equal?\" and != asks \"are these different?\". The default should only replace the name when it is empty, so the check must be name == \"\"."
+    }
+  ],
+  "boss": {
+    "name": "The Silent Sentry",
+    "emoji": "🗿",
+    "intro": "The Silent Sentry guards the meadow gate and only answers greetings in three languages. Make TestHello go green to pass.",
+    "file": "hello.go",
+    "testFile": "hello_test.go",
+    "starterCompiles": true,
+    "hints": [
+      "Start with the first test: return \"Hello, \" + name. Run the tests and watch the Sentry's HP drop.",
+      "Pick the greeting with a switch on language: \"Hola, \" for Spanish, \"Bonjour, \" for French, \"Hello, \" otherwise. Don't forget: an empty name becomes \"World\"."
+    ]
+  }
+}

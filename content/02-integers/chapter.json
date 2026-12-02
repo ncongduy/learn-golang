@@ -1,0 +1,63 @@
+{
+  "title": "Integers",
+  "land": "Integer Hills",
+  "intro": "The road climbs into Integer Hills, where every signpost is a sum. Gophers who can't add get very lost up here.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Integers",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/integers"
+    },
+    {
+      "title": "A Tour of Go: Basic types",
+      "url": "https://go.dev/tour/basics/11"
+    }
+  ],
+  "levels": [
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcarrots := 7\n\tgophers := 2\n\tfmt.Println(carrots / gophers)\n}\n",
+      "choices": [
+        "3",
+        "3.5",
+        "4",
+        "3r1"
+      ],
+      "answer": "3",
+      "explanation": "Both numbers are ints, so / does integer division: the result is an int too, and the fraction is simply dropped (not rounded). 7 / 2 is 3. Use % to get the remainder: 7 % 2 is 1."
+    },
+    {
+      "type": "fill-blank",
+      "prompt": "Add returns the sum of two ints. Fill in its return type.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc Add(x, y int) ___ {\n\treturn x + y\n}\n\nfunc main() {\n\tfmt.Println(Add(2, 3))\n}\n",
+      "answers": [
+        [
+          "int"
+        ]
+      ],
+      "output": "5",
+      "explanation": "In Go the return type comes after the parameter list. x, y int is shorthand for x int, y int, and adding two ints gives an int."
+    },
+    {
+      "type": "spot-bug",
+      "prompt": "Total should add up the carrots in both baskets and print 12. Click the line with the bug.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc Total(a, b int) int {\n\treturn a - b\n}\n\nfunc main() {\n\tfmt.Println(Total(5, 7))\n}\n",
+      "bugLine": 6,
+      "fix": "\treturn a + b",
+      "output": "12",
+      "explanation": "The function subtracts instead of adding, so it prints -2. A test like TestAdder catches this kind of slip straight away: that's why the book writes the test first."
+    }
+  ],
+  "boss": {
+    "name": "The Sum Sphinx",
+    "emoji": "🦁",
+    "intro": "The Sum Sphinx lets no one over the hills who can't add. Make TestAdder and ExampleAdd go green.",
+    "file": "adder.go",
+    "testFile": "adder_test.go",
+    "starterCompiles": true,
+    "hints": [
+      "Add should return x + y.",
+      "ExampleAdd is a test too: go test runs it and compares what it prints with the // Output: comment."
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Maps",
+  "land": "The Lexicon Library",
+  "intro": "The Lexicon Library holds a word for everything, each filed under its own key. Look up something that isn't there and you quietly get nothing back.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Maps",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/maps"
+    },
+    {
+      "title": "A Tour of Go: Maps",
+      "url": "https://go.dev/tour/moretypes/19"
+    },
+    {
+      "title": "A Tour of Go: Mutating maps",
+      "url": "https://go.dev/tour/moretypes/22"
+    }
+  ],
+  "levels": [
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tburrows := map[string]int{\"north\": 3, \"south\": 5}\n\tcount, ok := burrows[\"west\"]\n\tfmt.Println(count, ok)\n}\n",
+      "choices": [
+        "0 false",
+        "0 true",
+        "nil false",
+        "it panics"
+      ],
+      "answer": "0 false",
+      "explanation": "Reading a missing key never panics: you get the zero value of the map's value type, 0 for an int. The second value, ok, tells you whether the key was really there."
+    },
+    {
+      "type": "fill-blank",
+      "prompt": "Remove the purple carrots from the map so the program prints 1.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcarrots := map[string]int{\"orange\": 3, \"purple\": 1}\n\t___(carrots, \"purple\")\n\tfmt.Println(len(carrots))\n}\n",
+      "answers": [
+        [
+          "delete"
+        ]
+      ],
+      "output": "1",
+      "explanation": "delete is a built-in function: delete(m, key) removes key from m. Deleting a key that isn't there is fine; it simply does nothing."
+    },
+    {
+      "type": "order",
+      "prompt": "Put the lines of main in order so the program prints the definition of \"go\".",
+      "before": "package main\n\nimport \"fmt\"\n\nfunc main() {",
+      "lines": [
+        "\tdictionary := make(map[string]string)",
+        "\tdictionary[\"go\"] = \"a gopher's favourite language\"",
+        "\tdefinition := dictionary[\"go\"]",
+        "\tfmt.Println(definition)"
+      ],
+      "after": "}",
+      "output": "a gopher's favourite language",
+      "explanation": "make creates an empty map that's ready to use. m[key] = value stores a value and m[key] reads it back. Read it before storing and you'd get \"\", the zero value for a string."
+    }
+  ],
+  "boss": {
+    "name": "The Lexicon Lich",
+    "emoji": "💀",
+    "intro": "The Lexicon Lich guards the last dictionary in the land. Make TestSearch, TestAdd, TestUpdate and TestDelete go green to finish your journey. Your file starts empty again.",
+    "file": "dictionary.go",
+    "testFile": "dictionary_test.go",
+    "starterCompiles": false,
+    "hints": [
+      "Start with type Dictionary map[string]string and a Search method. In definition, ok := d[word], ok is false when the word is missing.",
+      "The errors can be constants of your own type: type DictionaryErr string, with an Error() string method, is an error. Add, Update and Delete can each call Search first and decide what to do from the error it returns."
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Iteration",
+  "land": "Loop Forest",
+  "intro": "In Loop Forest the paths circle back on themselves. Travellers who know when to stop going round are the ones who find the way out.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Iteration",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/iteration"
+    },
+    {
+      "title": "A Tour of Go: For",
+      "url": "https://go.dev/tour/flowcontrol/1"
+    }
+  ],
+  "levels": [
+    {
+      "type": "order",
+      "prompt": "Put the lines of main in order so the program prints: gogogo",
+      "before": "package main\n\nimport \"fmt\"\n\nfunc main() {",
+      "lines": [
+        "\tvar repeated string",
+        "\tfor i := 0; i < 3; i++ {",
+        "\t\trepeated += \"go\"",
+        "\t}",
+        "\tfmt.Println(repeated)"
+      ],
+      "after": "}",
+      "output": "gogogo",
+      "explanation": "Go has only one loop keyword: for. The classic form has three parts: start (i := 0), keep going while (i < 3), and after each pass (i++). The variable must exist before the loop, and the Println goes after the closing brace so it runs once."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tresult := \"\"\n\tfor i := range 5 {\n\t\tif i == 2 {\n\t\t\tcontinue\n\t\t}\n\t\tresult += fmt.Sprint(i)\n\t}\n\tfmt.Println(result)\n}\n",
+      "choices": [
+        "0134",
+        "01",
+        "01234",
+        "1345"
+      ],
+      "answer": "0134",
+      "explanation": "range 5 counts 0, 1, 2, 3, 4 (it stops before 5). continue skips the rest of the current pass, so 2 is never added, but the loop carries on with 3 and 4."
+    },
+    {
+      "type": "fill-blank",
+      "prompt": "Fill in the loop condition so the program prints exactly four stars: ****",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tstars := \"\"\n\tfor i := 0; i ___ 4; i++ {\n\t\tstars += \"*\"\n\t}\n\tfmt.Println(stars)\n}\n",
+      "answers": [
+        [
+          "<",
+          "!="
+        ]
+      ],
+      "output": "****",
+      "explanation": "The loop runs while the condition is true: for i = 0, 1, 2 and 3, which is four passes. With <= it would run five times; that off-by-one slip is the most common loop bug there is."
+    }
+  ],
+  "boss": {
+    "name": "The Echo Wisp",
+    "emoji": "✨",
+    "intro": "The Echo Wisp repeats whatever it hears, exactly as many times as it likes. Make TestRepeat go green to quiet it.",
+    "file": "repeat.go",
+    "testFile": "repeat_test.go",
+    "starterCompiles": true,
+    "hints": [
+      "Start with an empty string, and add character to it count times in a for loop.",
+      "The strings package has a Repeat function too, but write the loop yourself first: that's what this land is for."
+    ]
+  }
+}

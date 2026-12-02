@@ -1,0 +1,63 @@
+{
+  "title": "Structs, methods & interfaces",
+  "land": "Struct Citadel",
+  "intro": "Struct Citadel is built from blocks that fit together: fields grouped into structs, methods that give them abilities, and interfaces that say what a block can do.",
+  "learnMore": [
+    {
+      "title": "Learn Go with Tests: Structs, methods & interfaces",
+      "url": "https://quii.gitbook.io/learn-go-with-tests/go-fundamentals/structs-methods-and-interfaces"
+    },
+    {
+      "title": "A Tour of Go: Methods",
+      "url": "https://go.dev/tour/methods/1"
+    }
+  ],
+  "levels": [
+    {
+      "type": "fill-blank",
+      "prompt": "Give Rectangle an Area method. Fill in the receiver's type.",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Rectangle struct {\n\tWidth  float64\n\tHeight float64\n}\n\nfunc (r ___) Area() float64 {\n\treturn r.Width * r.Height\n}\n\nfunc main() {\n\tfmt.Println(Rectangle{Width: 3, Height: 4}.Area())\n}\n",
+      "answers": [
+        [
+          "Rectangle"
+        ]
+      ],
+      "output": "12",
+      "explanation": "A method is a function with a receiver: (r Rectangle) comes before the name and says which type the method belongs to. Inside it, r is the rectangle the method was called on."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does this program print?",
+      "code": "package main\n\nimport \"fmt\"\n\ntype Shape interface {\n\tArea() float64\n}\n\ntype Square struct{ Side float64 }\n\nfunc (s Square) Area() float64 { return s.Side * s.Side }\n\ntype Rectangle struct{ Width, Height float64 }\n\nfunc (r Rectangle) Area() float64 { return r.Width * r.Height }\n\nfunc main() {\n\tshapes := []Shape{Square{Side: 2}, Rectangle{Width: 1, Height: 3}}\n\ttotal := 0.0\n\tfor _, s := range shapes {\n\t\ttotal += s.Area()\n\t}\n\tfmt.Println(total)\n}\n",
+      "choices": [
+        "7",
+        "4",
+        "6",
+        "compile error: Square is not a Shape"
+      ],
+      "answer": "7",
+      "explanation": "Square and Rectangle both have an Area() float64 method, so both are Shapes: in Go a type satisfies an interface just by having its methods, with no \"implements\" keyword. Each call runs that type's own Area: 4 + 3 = 7."
+    },
+    {
+      "type": "spot-bug",
+      "prompt": "A circle with radius 10 has an area of about 314.16, but this program prints 62.83. Click the line with the bug.",
+      "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"math\"\n)\n\ntype Circle struct {\n\tRadius float64\n}\n\nfunc (c Circle) Area() float64 {\n\treturn 2 * math.Pi * c.Radius\n}\n\nfunc main() {\n\tfmt.Printf(\"%.2f\\n\", Circle{Radius: 10}.Area())\n}\n",
+      "bugLine": 13,
+      "fix": "\treturn math.Pi * c.Radius * c.Radius",
+      "output": "314.16",
+      "explanation": "2πr is the distance around a circle (its perimeter). The area is πr². Tests with known answers, like the table in TestArea, catch a mix-up like this immediately."
+    }
+  ],
+  "boss": {
+    "name": "The Shape-Shifter",
+    "emoji": "🎭",
+    "intro": "The Shape-Shifter keeps turning into rectangles, circles and triangles. Make TestPerimeter and TestArea go green to pin it down. This time your file starts empty: the compiler will tell you what to build.",
+    "file": "shapes.go",
+    "testFile": "shapes_test.go",
+    "starterCompiles": false,
+    "hints": [
+      "Run the tests and read the first compiler error, like \"undefined: Rectangle\". Declare just enough to fix that one, run again, and repeat. The shield drops once everything compiles.",
+      "Rectangle needs Width and Height fields, in that order (the tests write Rectangle{10.0, 10.0}). Shape is an interface with one method, Area() float64, and each shape type needs its own Area method."
+    ]
+  }
+}
